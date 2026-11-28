@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="th"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>ZYNVAULT – คลังไอดีเกมสายโหด</title>
+<link href="https://fonts.googleapis.com/css2?family=Kanit:ital,wght@0,500;0,800;1,800&family=Sarabun:wght@400;600&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.58.0/dist/umd/supabase.min.js"></script>
+<style>
+:root{--bg:#09090b;--sf:#15151a;--tx:#f2ede4;--mu:#8e8a99;--ln:#ffffff22;--rd:#ff2b3a;--gd:#ffc21a;--ok:#35e08a;color-scheme:dark}
+@media(prefers-color-scheme:light){:root:not([data-theme="dark"]){--bg:#ece7dc;--sf:#fffaf0;--tx:#111;--mu:#6b665c;--ln:#11111933;--gd:#c98a00;color-scheme:light}}
+:root[data-theme="light"]{--bg:#ece7dc;--sf:#fffaf0;--tx:#111;--mu:#6b665c;--ln:#11111933;--gd:#c98a00;color-scheme:light}
+:root[data-theme="dark"]{--bg:#09090b;--sf:#15151a;--tx:#f2ede4;--mu:#8e8a99;--ln:#ffffff22;--gd:#ffc21a;color-scheme:dark}
+*{box-sizing:border-box;margin:0}
+html{scroll-padding-top:70px}
+body{background:var(--bg);color:var(--tx);font:16px/1.6 Sarabun,"Noto Sans Thai",sans-serif;padding:env(safe-area-inset-top,0) 0 calc(74px + env(safe-area-inset-bottom,0px));background-image:repeating-linear-gradient(135deg,transparent 0 22px,#ff2b3a0a 22px 24px)}
+h1,h2,h3,.k{font-family:Kanit,Sarabun,sans-serif;line-height:1.1}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
+:focus-visible{outline:2px solid var(--gd);outline-offset:2px}
+.cut{--c:12px;clip-path:polygon(0 0,calc(100% - var(--c)) 0,100% var(--c),100% 100%,var(--c) 100%,0 calc(100% - var(--c)))}
+.bx{background:var(--rd);padding:1px}.bx>.in{background:var(--sf);height:100%}
+header{position:sticky;top:0;z-index:20;background:var(--bg);border-bottom:2px solid var(--rd);display:flex;align-items:center;gap:10px;padding:10px 16px}
+.logo{flex:1;font:800 italic 24px Kanit;letter-spacing:1px}.logo b{color:var(--rd)}
+.chip{background:var(--rd);color:#fff;font:800 16px Kanit;padding:5px 14px;transform:skewX(-12deg)}.chip span{display:inline-block;transform:skewX(12deg)}
+.ib{width:36px;height:36px;border:1px solid var(--ln)}
+main{max-width:1000px;margin:auto;padding:0 16px}
+.v{display:none;padding-top:18px}.v.on{display:block}
+.big{font:800 italic clamp(54px,16vw,128px)/.9 Kanit;letter-spacing:-1px;position:relative;display:inline-block}
+.big::before,.big::after{content:attr(data-t);position:absolute;left:0;top:0;width:100%}
+.big::before{color:var(--rd);transform:translate(4px,0);mix-blend-mode:screen;animation:gl 3.2s infinite steps(1)}
+.big::after{color:#18d5ff;transform:translate(-4px,0);mix-blend-mode:screen;opacity:.7;animation:gl 3.2s infinite steps(1) reverse}
+@keyframes gl{0%,88%,100%{transform:translate(3px,0)}90%{transform:translate(-6px,2px)}94%{transform:translate(6px,-2px)}}
+@media(prefers-reduced-motion:reduce){.big::before,.big::after,.tick div{animation:none}}
+.sub{font:800 clamp(18px,4.5vw,28px) Kanit;margin:14px 0 6px}.sub em{font-style:normal;background:var(--rd);color:#fff;padding:0 8px}
+.hero{padding:26px 0 10px}.hero p{color:var(--mu);max-width:48ch;margin-bottom:18px}
+.btn{background:var(--rd);color:#fff;font:800 17px Kanit;padding:11px 22px}
+.btn.g{background:transparent;border:2px solid var(--tx);color:var(--tx)}.btn.y{background:var(--gd);color:#111}
+.btn:disabled{opacity:.4;cursor:not-allowed}
+.row{display:flex;gap:10px;flex-wrap:wrap}
+.hud{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin:24px 0}
+@media(min-width:720px){.hud{grid-template-columns:repeat(4,1fr)}}
+.hud div{border-left:4px solid var(--rd);padding:2px 12px}.hud b{display:block;font:800 28px Kanit}.hud span{color:var(--mu);font-size:13px}
+.tick{overflow:hidden;white-space:nowrap;background:var(--rd);color:#fff;padding:7px 0;margin:0 -16px 24px;font:500 14px Kanit;transform:rotate(-1deg)}
+.tick div{display:inline-block;padding-left:100%;animation:mq 40s linear infinite}
+@keyframes mq{to{transform:translateX(-100%)}}
+h2{font:800 italic 30px Kanit;margin:4px 0 14px}h2::before{content:"";display:inline-block;width:10px;height:26px;background:var(--rd);margin-right:10px;vertical-align:-3px;transform:skewX(-14deg)}
+.tools{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+input,select,textarea{background:var(--sf);color:var(--tx);border:1px solid var(--ln);padding:9px 12px;font:inherit;width:100%;min-width:0}
+.tools input,.tools select{flex:1;width:auto;min-width:130px}
+.cats{display:flex;gap:8px;overflow-x:auto;padding:4px 4px 12px}
+.cats button{white-space:nowrap;padding:6px 16px;border:1px solid var(--ln);transform:skewX(-12deg);font-weight:600}.cats button.on{background:var(--rd);border-color:var(--rd);color:#fff}
+.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}@media(min-width:720px){.grid{grid-template-columns:repeat(4,1fr)}}
+.card{transition:transform .15s}.card:hover{transform:translateY(-3px)}
+.art{aspect-ratio:1;display:grid;place-items:center;font-size:54px;position:relative;background-size:cover;background-position:center}
+.art::after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(135deg,transparent 0 8px,#0003 8px 9px)}
+.art em{position:absolute;z-index:1;top:8px;left:0;font:800 12px Kanit;font-style:normal;background:#000;color:#fff;padding:2px 10px 2px 8px}
+.art i{position:absolute;z-index:1;bottom:0;right:0;font:800 italic 11px Kanit;background:var(--gd);color:#111;padding:1px 8px}
+.cb{padding:10px 12px 12px;display:flex;flex-direction:column;gap:4px}
+.cb h3{font:500 15px/1.3 Kanit}.pr{font:800 24px Kanit;color:var(--gd)}.pr s{font:14px Sarabun;color:var(--mu);margin-left:6px}
+.sk{font-size:13px;color:var(--ok)}.sk.o{color:var(--rd)}.cb .btn{font-size:15px;padding:8px;margin-top:4px}
+.wheel{width:min(300px,80vw);aspect-ratio:1;border-radius:50%;margin:8px auto 14px;position:relative;border:6px solid var(--tx);transition:transform 4.2s cubic-bezier(.12,.7,.1,1);background:conic-gradient(#ff2b3a 0 60deg,#111 0 120deg,#ffc21a 0 180deg,#111 0 240deg,#ff2b3a 0 300deg,#111 0 360deg)}
+.wheel span{position:absolute;inset:0;display:grid;place-items:start center;padding-top:13%;font:800 16px Kanit;color:#fff}.wheel span.d{color:#fff}.wheel span.y{color:#111}
+.pin{width:0;height:0;border:13px solid transparent;border-top:28px solid var(--gd);margin:0 auto -8px;position:relative;z-index:2}
+.box{background:var(--sf);border:1px solid var(--ln);padding:16px;margin-bottom:14px}
+.amts{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:10px 0}.amts button{border:1px solid var(--ln);padding:10px;font:800 18px Kanit}.amts button.on{background:var(--rd);border-color:var(--rd);color:#fff}
+.ord{display:flex;justify-content:space-between;gap:10px;align-items:center;padding:12px 0;border-bottom:1px solid var(--ln)}.ord small{color:var(--mu);display:block}
+code{background:#0006;padding:2px 8px;color:var(--ok);font-size:14px;word-break:break-all}
+details{border:1px solid var(--ln);padding:12px 14px;margin-bottom:8px;background:var(--sf)}summary{cursor:pointer;font-weight:600}details p{color:var(--mu);margin-top:6px}
+nav{position:fixed;bottom:0;left:0;right:0;z-index:20;background:var(--bg);border-top:2px solid var(--rd);display:flex;justify-content:space-around;padding:6px 4px calc(6px + env(safe-area-inset-bottom,0px))}
+nav button{display:flex;flex-direction:column;align-items:center;font:500 12px Kanit;color:var(--mu);padding:4px 8px;min-width:54px}nav button span{font-size:20px}nav button.on{color:#fff;background:var(--rd);transform:skewX(-10deg)}
+.md{position:fixed;inset:0;background:#000c;z-index:40;display:none;place-items:center;padding:16px;overflow:auto}.md.on{display:grid}
+.md>div{background:var(--rd);padding:2px;max-width:440px;width:100%}.md>div>div{background:var(--sf);padding:20px}.md h3{font-size:22px;margin-bottom:8px}.md p{color:var(--mu);margin-bottom:14px}
+#toast{position:fixed;left:50%;bottom:calc(88px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--gd);color:#111;padding:8px 20px;z-index:50;opacity:0;pointer-events:none;transition:opacity .25s;font:800 15px Kanit;max-width:90vw;text-align:center}#toast.on{opacity:1}
+footer{text-align:center;color:var(--mu);font-size:13px;padding:24px 0}footer a{color:var(--rd);cursor:pointer}
+label{display:block;font-size:13px;color:var(--mu);margin:8px 0 2px}
+.at{display:flex;gap:6px;margin-bottom:14px;flex-wrap:wrap}.at button{padding:7px 14px;border:1px solid var(--ln);font:500 15px Kanit}.at button.on{background:var(--rd);border-color:var(--rd);color:#fff}
+.ar{display:flex;gap:10px;align-items:center;padding:10px 0;border-bottom:1px solid var(--ln);flex-wrap:wrap}
+.ar .th{width:48px;height:48px;flex:none;display:grid;place-items:center;font-size:24px;background-size:cover;background-position:center}
+.ar .i{flex:1;min-width:140px}.ar .i b{display:block;font:500 15px Kanit}.ar small{color:var(--mu)}.ar .btn{font-size:13px;padding:5px 10px}
+.f2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.warn{background:var(--rd);color:#fff;padding:12px 16px;margin:12px 16px;display:none}
+.tag{font-size:12px;padding:1px 8px;background:var(--ln)}.tag.ok{background:var(--ok);color:#111}.tag.no{background:var(--rd);color:#fff}
+</style></head><body>
+<div class="warn" id="cfg"><b>ยังไม่ได้ตั้งค่า Supabase</b> เปิดไฟล์ index.html แล้วใส่ SB_URL และ SB_KEY ตามคู่มือ README</div>
+<header><div class="logo">ZYN<b>VAULT</b></div><div id="hr"></div><button class="ib" id="th" aria-label="สลับธีม">◐</button></header>
+<main>
+<section class="v on" id="home">
+<div class="hero"><h1 class="big" data-t="ZYNVAULT">ZYNVAULT</h1>
+<div class="sub">ไอดีโหด ของเด็ด <em>ส่งไวในพริบตา</em></div>
+<p>ซื้อไอดีเกม โรบัคส์ และโค้ดเติมเงิน จ่ายปุ๊บรับรหัสปั๊บ ไม่ต้องรอแอดมิน มีวงล้อสุ่มรางวัลให้ลุ้นทุกวัน</p>
+<div class="row"><button class="btn cut" data-go="shop">ลุยร้านค้า</button><button class="btn g cut" data-go="spin">หมุนวงล้อ ฿10</button></div></div>
+<div class="hud"><div><b id="s2">0</b><span>สินค้าในคลัง</span></div><div><b id="s3">0</b><span>ขายไปแล้ว</span></div><div><b id="s1">0</b><span>รายการสินค้า</span></div><div><b>24/7</b><span>ส่งอัตโนมัติ</span></div></div>
+<div class="tick"><div id="tk">ZYNVAULT · ส่งรหัสอัตโนมัติ 24 ชั่วโมง · เติมเงินด้วยพร้อมเพย์ · ราคาที่เห็นคือราคาที่จ่ายจริง</div></div>
+<h2>ขายดี</h2><div class="grid" id="hot"></div></section>
+<section class="v" id="shop"><h2>ร้านค้า</h2>
+<div class="tools"><input id="q" placeholder="ค้นหาสินค้า" aria-label="ค้นหา"><select id="so" aria-label="เรียง"><option value="s">ขายดีสุด</option><option value="a">ราคาต่ำไปสูง</option><option value="d">ราคาสูงไปต่ำ</option></select></div>
+<div class="cats" id="cats"></div><div class="grid" id="gr"></div></section>
+<section class="v" id="spin"><h2>วงล้อสุ่ม</h2><div class="box" style="text-align:center"><p style="color:var(--mu)">หมุนครั้งละ ฿10 รางวัลเข้ายอดเงินทันที</p>
+<div class="pin"></div><div class="wheel" id="wh"></div><button class="btn cut" id="go">หมุนเลย ฿10</button><p id="sr" style="margin-top:10px;min-height:26px;font-weight:600"></p></div></section>
+<section class="v" id="topup"><h2>เติมเงิน</h2><div class="box" id="tpb"></div><h2 style="font-size:22px">รายการเติมเงินของฉัน</h2><div class="box" id="tpl"></div></section>
+<section class="v" id="history"><h2>ประวัติ</h2><div class="box" id="hl"></div></section>
+<section class="v" id="help"><h2>ช่วยเหลือ</h2>
+<details><summary>ได้รับสินค้าอย่างไร</summary><p>กดซื้อแล้วระบบแสดงรหัสทันที และเก็บไว้ในหน้าประวัติ</p></details>
+<details><summary>เติมเงินอย่างไร</summary><p>โอนเงินผ่านพร้อมเพย์ แนบสลิปในหน้าเติมเงิน แอดมินตรวจและเพิ่มยอดให้</p></details>
+<details><summary>รหัสใช้ไม่ได้ ทำอย่างไร</summary><p>ติดต่อแอดมินพร้อมรหัสคำสั่งซื้อภายใน 24 ชั่วโมง</p></details>
+<div class="box"><b class="k">ติดต่อแอดมิน</b><p id="ct" style="color:var(--mu)"></p></div></section>
+<section class="v" id="auth"><h2>เข้าสู่ระบบ</h2><div class="box" style="max-width:420px"><div class="at"><button id="am1" class="on">เข้าสู่ระบบ</button><button id="am2">สมัครสมาชิก</button></div>
+<div id="nmw" style="display:none"><label>ชื่อที่แสดง</label><input id="an" maxlength="30"></div><label>อีเมล</label><input id="ae" type="email" autocomplete="email"><label>รหัสผ่าน (6 ตัวขึ้นไป)</label><input id="ap" type="password" autocomplete="current-password">
+<button class="btn cut" id="asub" style="width:100%;margin-top:14px">เข้าสู่ระบบ</button></div></section>
+<section class="v" id="admin"><h2>หลังบ้าน</h2><div id="ab"></div></section>
+</main>
+<footer>© ZynVault · <a id="fa" style="display:none" data-go="admin">หลังบ้านแอดมิน</a></footer>
+<nav id="nv"></nav>
+<div class="md" id="md"><div class="cut"><div class="cut"><h3 id="mt"></h3><div id="mp"></div><div class="row" id="mb" style="margin-top:14px"></div></div></div></div>
+<div id="toast"></div>
+<script>
+/* ===== ตั้งค่า: ใส่ค่าจาก Supabase > Project Settings > API ===== */
+var SB_URL='https://kxhokdkishzsawksekqf.supabase.co',SB_KEY='sb_publishable_iXhpyKapHWw1DBCc8NIx8g_5D6-8-22';
+/* ================================================================= */
+var $=function(s){return document.querySelector(s)},$$=function(s){return[].slice.call(document.querySelectorAll(s))};
+var esc=function(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})};
+var money=function(n){return Number(n).toLocaleString('th-TH',{maximumFractionDigits:2})};
+var dt=function(x){return new Date(x).toLocaleString('th-TH',{dateStyle:'short',timeStyle:'short'})};
+var CFG=SB_URL.indexOf('YOUR-')>-1;if(CFG)$('#cfg').style.display='block';
+var sb=CFG?null:supabase.createClient(SB_URL,SB_KEY);
+var PF=null,P=[],cat='ทั้งหมด',ST={},at='sum',cur='home',tmpImg='',amt=100,isLogin=true,busy=0,rot=0;
+var ERR={insufficient_balance:'ยอดเงินไม่พอ',out_of_stock:'สินค้าหมด',not_logged_in:'กรุณาเข้าสู่ระบบก่อน',not_found:'ไม่พบข้อมูล',forbidden:'ไม่มีสิทธิ์ทำรายการนี้'};
+function em(e){var m=(e&&e.message)||'';for(var k in ERR)if(m.indexOf(k)>-1)return ERR[k];return 'เกิดข้อผิดพลาด ลองใหม่อีกครั้ง'}
+function toast(t){var e=$('#toast');e.textContent=t;e.className='on';clearTimeout(toast.t);toast.t=setTimeout(function(){e.className=''},2600)}
+function modal(t,p,btns){$('#mt').textContent=t;$('#mp').innerHTML=p;var b=$('#mb');b.innerHTML='';btns.forEach(function(x){var e=document.createElement('button');e.className='btn cut'+(x[2]?' g':'');e.textContent=x[0];e.onclick=function(){if(x[1]){var r=x[1]();if(r===false)return}$('#md').classList.remove('on')};b.appendChild(e)});$('#md').classList.add('on')}
+function okImg(s){return/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+\/=]+$/.test(s||'')||/^https:\/\/[^\s"')]+$/.test(s||'')}
+function art(p){return p.img&&okImg(p.img)?'background-image:url('+esc(p.img)+')':'background:linear-gradient(135deg,#ff2b3a,#2a0008)'}
+function shrink(file,max,q){return new Promise(function(res,rej){var r=new FileReader();r.onerror=rej;r.onload=function(){var im=new Image();im.onerror=rej;im.onload=function(){var c=document.createElement('canvas'),s=Math.min(1,max/Math.max(im.width,im.height));c.width=im.width*s;c.height=im.height*s;c.getContext('2d').drawImage(im,0,0,c.width,c.height);c.toBlob(function(b){res({blob:b,url:c.toDataURL('image/jpeg',q)})},'image/jpeg',q)};im.src=r.result};r.readAsDataURL(file)})}
+/* ---- ผู้ใช้ ---- */
+async function setUser(s){PF=null;if(s&&sb){var r=await sb.from('profiles').select('*').eq('id',s.user.id).single();PF=r.data}hdr();if(cur=='admin')adm();if(cur=='history')hist();if(cur=='topup')tup()}
+function hdr(){var h=$('#hr');if(PF){h.innerHTML='<div class="row" style="flex-wrap:nowrap;align-items:center"><div class="chip" style="cursor:pointer" data-go="topup"><span>฿'+money(PF.balance)+'</span></div><button class="ib" id="lo" aria-label="ออกจากระบบ">⏻</button></div>';$('#lo').onclick=function(){sb.auth.signOut().then(function(){toast('ออกจากระบบแล้ว')})}}else h.innerHTML='<button class="btn cut" style="--c:8px;padding:6px 16px;font-size:15px" data-go="auth">เข้าสู่ระบบ</button>';
+$('#fa').style.display=PF&&PF.is_admin?'inline':'none'}
+$('#am1').onclick=function(){setAm(true)};$('#am2').onclick=function(){setAm(false)};
+function setAm(l){isLogin=l;$('#am1').classList.toggle('on',l);$('#am2').classList.toggle('on',!l);$('#nmw').style.display=l?'none':'block';$('#asub').textContent=l?'เข้าสู่ระบบ':'สมัครสมาชิก'}
+$('#asub').onclick=async function(){if(!sb)return toast('ยังไม่ได้ตั้งค่า Supabase');var e=$('#ae').value.trim(),p=$('#ap').value;if(!e||p.length<6)return toast('กรอกอีเมลและรหัสผ่านอย่างน้อย 6 ตัว');
+var r=isLogin?await sb.auth.signInWithPassword({email:e,password:p}):await sb.auth.signUp({email:e,password:p,options:{data:{name:$('#an').value.trim()}}});
+if(r.error)return toast(r.error.message.indexOf('Invalid')>-1?'อีเมลหรือรหัสผ่านไม่ถูกต้อง':r.error.message);
+if(!isLogin&&!r.data.session)return toast('สมัครแล้ว กรุณายืนยันอีเมลก่อนเข้าสู่ระบบ');go('shop')};
+/* ---- สินค้า ---- */
+async function loadP(){if(!sb)return;var r=await sb.from('product_list').select('*').order('sold',{ascending:false});P=r.data||[];var s=await sb.from('settings').select('*');(s.data||[]).forEach(function(x){ST[x.key]=x.value});$('#ct').textContent=ST.contact||''}
+function card(p){var k=p.stock;return'<div class="card bx cut"><div class="in cut"><div class="art" style="'+art(p)+'">'+(p.img&&okImg(p.img)?'':esc(p.emoji))+'<em>ขายแล้ว '+p.sold+'</em>'+(p.old_price>0?'<i>-'+Math.round(100-p.price/p.old_price*100)+'%</i>':'')+'</div><div class="cb"><h3>'+esc(p.name)+'</h3><div class="pr">฿'+money(p.price)+(p.old_price>0?'<s>฿'+money(p.old_price)+'</s>':'')+'</div><div class="sk'+(k?'':' o')+'">'+(k?'พร้อมขาย · คลัง '+k:'สินค้าหมด')+'</div><button class="btn cut" style="--c:8px" data-b="'+p.id+'"'+(k?'':' disabled')+'>'+(k?'ซื้อเลย':'สินค้าหมด')+'</button></div></div></div>'}
+function shop(){var q=$('#q').value.trim().toLowerCase(),so=$('#so').value;var l=P.filter(function(p){return(cat=='ทั้งหมด'||p.category==cat)&&p.name.toLowerCase().indexOf(q)>-1});
+l.sort(function(a,b){return so=='a'?a.price-b.price:so=='d'?b.price-a.price:b.sold-a.sold});
+$('#gr').innerHTML=l.length?l.map(card).join(''):'<p style="color:var(--mu)">ไม่พบสินค้า ลองเปลี่ยนคำค้นหรือหมวดหมู่</p>'}
+function cats(){var c=['ทั้งหมด'];P.forEach(function(p){if(c.indexOf(p.category)<0)c.push(p.category)});if(c.indexOf(cat)<0)cat='ทั้งหมด';
+$('#cats').innerHTML=c.map(function(x){return'<button class="'+(x==cat?'on':'')+'">'+esc(x)+'</button>'}).join('');
+$$('#cats button').forEach(function(b){b.onclick=function(){cat=b.textContent;cats();shop()}})}
+function home(){var t=0,n=0;P.forEach(function(p){t+=p.sold;n+=p.stock});$('#s1').textContent=P.length;$('#s2').textContent=n.toLocaleString();$('#s3').textContent=t.toLocaleString();$('#hot').innerHTML=P.slice(0,4).map(card).join('')}
+async function refresh(){await loadP();cats();shop();home()}
+function buy(id){var p=P.filter(function(x){return x.id==id})[0];if(!p)return;if(!PF){toast('เข้าสู่ระบบก่อนซื้อ');return go('auth')}
+if(PF.balance<p.price){modal('ยอดเงินไม่พอ','ต้องมี ฿'+money(p.price)+' แต่มี ฿'+money(PF.balance),[['ไปเติมเงิน',function(){go('topup')}],['ปิด',null,1]]);return}
+modal('ยืนยันซื้อ','<p>'+esc(p.name)+'<br>ราคา ฿'+money(p.price)+'</p>',[['ยืนยัน',function(){doBuy(p.id)}],['ยกเลิก',null,1]])}
+async function doBuy(id){var r=await sb.rpc('buy_product',{pid:id});if(r.error){toast(em(r.error));refresh();return}
+var c=r.data;await setUser((await sb.auth.getSession()).data.session);refresh();
+modal('ซื้อสำเร็จ','<p>รหัสของคุณ: <code>'+esc(c)+'</code><br>เก็บไว้ในหน้าประวัติแล้ว</p>',[['คัดลอกรหัส',function(){try{navigator.clipboard.writeText(c)}catch(e){}toast('คัดลอกแล้ว')}],['ดูประวัติ',function(){go('history')},1]])}
+async function hist(){var b=$('#hl');if(!PF){b.innerHTML='<p style="color:var(--mu)">เข้าสู่ระบบเพื่อดูประวัติคำสั่งซื้อ</p>';return}
+var r=await sb.from('orders').select('*').order('created_at',{ascending:false}).limit(100);var o=r.data||[];
+b.innerHTML=o.length?o.map(function(x){return'<div class="ord"><div><b>'+esc(x.product_name)+'</b><small>'+dt(x.created_at)+' · ฿'+money(x.price)+'</small><code>'+esc(x.code)+'</code></div><button class="btn g cut" data-cp="'+esc(x.code)+'" style="padding:6px 12px;font-size:14px">คัดลอก</button></div>'}).join(''):'<p style="color:var(--mu)">ยังไม่มีคำสั่งซื้อ</p>'}
+/* ---- เติมเงิน ---- */
+var A=[50,100,200,300,500,1000];
+async function tup(){var b=$('#tpb');if(!PF){b.innerHTML='<p style="color:var(--mu)">เข้าสู่ระบบก่อนเติมเงิน</p>';$('#tpl').innerHTML='';return}
+b.innerHTML='<b class="k">1. โอนเงินผ่านพร้อมเพย์</b><p style="color:var(--mu);margin:4px 0">'+esc(ST.promptpay||'')+'</p><b class="k">2. เลือกจำนวนที่โอน</b><div class="amts" id="am">'+A.map(function(a){return'<button class="'+(a==amt?'on':'')+'" data-a="'+a+'">฿'+a+'</button>'}).join('')+'</div><b class="k">3. แนบสลิป</b><input type="file" id="sl" accept="image/*" style="margin:6px 0 12px"><button class="btn cut" id="tp" style="width:100%">ส่งสลิปให้แอดมินตรวจ</button><p style="color:var(--mu);font-size:13px;margin-top:8px">แอดมินตรวจแล้วยอดจะเข้าบัญชีของคุณ</p>';
+$$('#am button').forEach(function(x){x.onclick=function(){amt=+x.dataset.a;$$('#am button').forEach(function(y){y.classList.toggle('on',y==x)})}});
+$('#tp').onclick=async function(){var f=$('#sl').files[0];if(!f)return toast('แนบสลิปก่อน');this.disabled=true;
+try{var s=await shrink(f,1000,.7),path=PF.id+'/'+Date.now()+'.jpg';var u=await sb.storage.from('slips').upload(path,s.blob,{contentType:'image/jpeg'});if(u.error)throw u.error;
+var i=await sb.from('topups').insert({user_id:PF.id,amount:amt,slip_path:path});if(i.error)throw i.error;toast('ส่งสลิปแล้ว รอแอดมินตรวจสอบ');tup()}catch(e){toast('ส่งไม่สำเร็จ ลองใหม่');$('#tp').disabled=false}};
+var r=await sb.from('topups').select('*').order('created_at',{ascending:false}).limit(20);var l=r.data||[];
+$('#tpl').innerHTML=l.length?l.map(function(x){return'<div class="ord"><div><b>฿'+money(x.amount)+'</b><small>'+dt(x.created_at)+'</small></div><span class="tag '+(x.status=='approved'?'ok':x.status=='rejected'?'no':'')+'">'+({pending:'รอตรวจ',approved:'อนุมัติแล้ว',rejected:'ไม่ผ่าน'}[x.status])+'</span></div>'}).join(''):'<p style="color:var(--mu)">ยังไม่มีรายการ</p>'}
+/* ---- วงล้อ ---- */
+var PR=[0,5,10,3,20,50];
+$('#wh').innerHTML=PR.map(function(v,i){return'<span class="'+(i%2?'d':'y')+'" style="transform:rotate('+(i*60+30)+'deg)">'+(v?'+฿'+v:'พลาด')+'</span>'}).join('');
+$('#go').onclick=async function(){if(busy)return;if(!PF){toast('เข้าสู่ระบบก่อนหมุน');return go('auth')}busy=1;
+var r=await sb.rpc('spin');if(r.error){busy=0;return toast(em(r.error))}var i=r.data.idx,pz=r.data.prize;
+rot+=1800+(((360-(i*60+30))-rot%360)+360)%360;$('#wh').style.transform='rotate('+rot+'deg)';$('#sr').textContent='กำลังหมุน...';
+setTimeout(async function(){busy=0;$('#sr').textContent=pz?'ได้รับ ฿'+pz+' เข้ายอดเงินแล้ว':'ครั้งนี้พลาด ลองอีกครั้ง';await setUser((await sb.auth.getSession()).data.session)},4300)};
+/* ---- แอดมิน ---- */
+function pid(id){return AP.filter(function(x){return x.id==id})[0]}var AP=[];
+async function adm(){var b=$('#ab');if(!PF||!PF.is_admin){b.innerHTML='<div class="box"><p>ส่วนนี้สำหรับแอดมินเท่านั้น '+(PF?'':'กรุณาเข้าสู่ระบบด้วยบัญชีแอดมิน')+'</p></div>';return}
+var h='<div class="at">'+[['sum','สรุป'],['prod','สินค้า'],['stock','สต็อก'],['top','เติมเงิน'],['ord','ออเดอร์'],['usr','สมาชิก'],['set','ตั้งค่า']].map(function(t){return'<button data-at="'+t[0]+'" class="'+(at==t[0]?'on':'')+'">'+t[1]+'</button>'}).join('')+'</div><div id="ac">กำลังโหลด...</div>';b.innerHTML=h;
+$$('[data-at]').forEach(function(x){x.onclick=function(){at=x.dataset.at;adm()}});var c=$('#ac'),r;
+if(at=='sum'){var o=(await sb.from('orders').select('price')).data||[],rev=0;o.forEach(function(x){rev+=+x.price});var u=await sb.from('profiles').select('id',{count:'exact',head:true}),t=await sb.from('topups').select('id',{count:'exact',head:true}).eq('status','pending'),pl=(await sb.from('admin_product_list').select('*')).data||[],low=pl.filter(function(p){return p.active&&p.stock<5});
+c.innerHTML='<div class="hud"><div><b>฿'+money(rev)+'</b><span>ยอดขายรวม</span></div><div><b>'+o.length+'</b><span>ออเดอร์</span></div><div><b>'+(u.count||0)+'</b><span>สมาชิก</span></div><div><b>'+(t.count||0)+'</b><span>สลิปรอตรวจ</span></div></div><b class="k">สต็อกใกล้หมด (น้อยกว่า 5)</b>'+(low.length?low.map(function(p){return'<div class="ar"><div class="i"><b>'+esc(p.name)+'</b><small>เหลือ '+p.stock+'</small></div></div>'}).join(''):'<p style="color:var(--mu)">ไม่มี</p>')}
+if(at=='prod'){AP=(await sb.from('admin_product_list').select('*').order('id',{ascending:false})).data||[];
+c.innerHTML='<button class="btn y cut" id="np" style="margin-bottom:10px">+ เพิ่มสินค้า</button>'+AP.map(function(p){return'<div class="ar"><div class="th" style="'+art(p)+'">'+(p.img&&okImg(p.img)?'':esc(p.emoji))+'</div><div class="i"><b>'+esc(p.name)+'</b><small>'+esc(p.category)+' · ฿'+money(p.price)+' · คลัง '+p.stock+(p.active?'':' · ปิดขาย')+'</small></div><button class="btn g cut" style="--c:6px" data-ed="'+p.id+'">แก้</button><button class="btn g cut" style="--c:6px" data-tg="'+p.id+'">'+(p.active?'ปิด':'เปิด')+'</button><button class="btn cut" style="--c:6px" data-dl="'+p.id+'">ลบ</button></div>'}).join('');
+$('#np').onclick=function(){pform(null)};
+$$('[data-ed]').forEach(function(x){x.onclick=function(){pform(+x.dataset.ed)}});
+$$('[data-tg]').forEach(function(x){x.onclick=async function(){var p=pid(+x.dataset.tg);var e=(await sb.from('products').update({active:!p.active}).eq('id',p.id)).error;if(e)toast(em(e));adm();loadP()}});
+$$('[data-dl]').forEach(function(x){x.onclick=function(){var p=pid(+x.dataset.dl);modal('ลบสินค้า','<p>ลบ “'+esc(p.name)+'” และรหัสในสต็อกทั้งหมด ย้อนกลับไม่ได้</p>',[['ลบ',async function(){var e=(await sb.from('products').delete().eq('id',p.id)).error;toast(e?em(e):'ลบแล้ว');adm();loadP()}],['ยกเลิก',null,1]])}})}
+if(at=='stock'){AP=(await sb.from('admin_product_list').select('*').order('id',{ascending:false})).data||[];
+c.innerHTML='<div class="box"><label>เลือกสินค้า</label><select id="sp">'+AP.map(function(p){return'<option value="'+p.id+'">'+esc(p.name)+' (คงเหลือ '+p.stock+')</option>'}).join('')+'</select><label>รหัสสินค้า 1 รหัสต่อ 1 บรรทัด (เช่น user:pass หรือโค้ด)</label><textarea id="sc" rows="7" placeholder="รหัส1&#10;รหัส2"></textarea><button class="btn cut" id="sa" style="margin-top:10px;width:100%">เพิ่มเข้าสต็อก</button></div>';
+$('#sa').onclick=async function(){var l=$('#sc').value.split('\n').map(function(s){return s.trim()}).filter(Boolean).slice(0,500);if(!l.length||!$('#sp').value)return toast('ใส่รหัสก่อน');
+var e=(await sb.from('stock_items').insert(l.map(function(x){return{product_id:+$('#sp').value,code:x}}))).error;toast(e?em(e):'เพิ่ม '+l.length+' รหัสแล้ว');if(!e){adm();loadP()}}}
+if(at=='top'){r=(await sb.from('topups').select('*,profiles(email,name)').eq('status','pending').order('created_at')).data||[];
+c.innerHTML=r.length?r.map(function(x){return'<div class="ar"><div class="i"><b>฿'+money(x.amount)+' · '+esc(x.profiles&&x.profiles.email)+'</b><small>'+dt(x.created_at)+'</small></div><button class="btn g cut" style="--c:6px" data-sl="'+esc(x.slip_path)+'">ดูสลิป</button><button class="btn y cut" style="--c:6px" data-ok="'+x.id+'">อนุมัติ</button><button class="btn cut" style="--c:6px" data-no="'+x.id+'">ปฏิเสธ</button></div>'}).join(''):'<p style="color:var(--mu)">ไม่มีสลิปรอตรวจ</p>';
+$$('[data-sl]').forEach(function(x){x.onclick=async function(){var s=await sb.storage.from('slips').createSignedUrl(x.dataset.sl,300);if(s.error)return toast('เปิดสลิปไม่ได้');modal('สลิป','<img alt="สลิป" style="width:100%;max-height:60vh;object-fit:contain" src="'+esc(s.data.signedUrl)+'">',[['ปิด',null,1]])}});
+$$('[data-ok],[data-no]').forEach(function(x){x.onclick=async function(){var ok=!!x.dataset.ok;var e=(await sb.rpc('review_topup',{tid:+(x.dataset.ok||x.dataset.no),ok:ok})).error;toast(e?em(e):ok?'อนุมัติแล้ว':'ปฏิเสธแล้ว');adm()}})}
+if(at=='ord'){r=(await sb.from('orders').select('*,profiles(email)').order('created_at',{ascending:false}).limit(100)).data||[];
+c.innerHTML=r.length?r.map(function(x){return'<div class="ord"><div><b>'+esc(x.product_name)+'</b><small>'+esc(x.profiles&&x.profiles.email)+' · '+dt(x.created_at)+' · ฿'+money(x.price)+'</small></div><code>'+esc(x.code)+'</code></div>'}).join(''):'<p style="color:var(--mu)">ยังไม่มีออเดอร์</p>'}
+if(at=='usr'){r=(await sb.from('profiles').select('*').order('created_at',{ascending:false}).limit(100)).data||[];
+c.innerHTML=r.map(function(x){return'<div class="ar"><div class="i"><b>'+esc(x.email)+(x.is_admin?' <span class="tag ok">แอดมิน</span>':'')+'</b><small>'+esc(x.name)+' · ยอด ฿'+money(x.balance)+'</small></div><button class="btn g cut" style="--c:6px" data-ad="'+x.id+'">ปรับยอด</button></div>'}).join('');
+$$('[data-ad]').forEach(function(x){x.onclick=function(){modal('ปรับยอดเงิน','<label>จำนวน (ใส่ลบเพื่อหักเงิน)</label><input id="aa" type="number" step="1">',[['บันทึก',async function(){var v=+$('#aa').value;if(!v){toast('ใส่จำนวนก่อน');return false}var e=(await sb.rpc('admin_adjust',{uid:x.dataset.ad,amt:v})).error;toast(e?'ปรับไม่ได้ (ยอดห้ามติดลบ)':'ปรับยอดแล้ว');adm()}],['ยกเลิก',null,1]])}})}
+if(at=='set'){c.innerHTML='<div class="box"><label>ข้อความโอนเงิน (เลขพร้อมเพย์/ชื่อบัญชี)</label><textarea id="s1v" rows="3">'+esc(ST.promptpay)+'</textarea><label>ช่องทางติดต่อ</label><input id="s2v" value="'+esc(ST.contact)+'"><button class="btn cut" id="ss" style="margin-top:12px">บันทึก</button></div>';
+$('#ss').onclick=async function(){var e=(await sb.from('settings').upsert([{key:'promptpay',value:$('#s1v').value},{key:'contact',value:$('#s2v').value}])).error;toast(e?em(e):'บันทึกแล้ว');loadP()}}}
+function pform(id){tmpImg='';var p=id?pid(id):{name:'',category:'ไอดีเกม',price:10,old_price:0,emoji:'🎮',img:''};tmpImg=p.img||'';
+$('#mt').textContent=id?'แก้ไขสินค้า':'เพิ่มสินค้า';
+$('#mp').innerHTML='<label>ชื่อสินค้า</label><input id="fn" maxlength="80" value="'+esc(p.name)+'"><label>หมวดหมู่</label><input id="fc" maxlength="30" value="'+esc(p.category)+'"><div class="f2"><div><label>ราคา ฿</label><input id="fp" type="number" min="0" value="'+p.price+'"></div><div><label>ราคาเดิม (0 = ไม่มี)</label><input id="fo" type="number" min="0" value="'+p.old_price+'"></div></div><label>อีโมจิ (ถ้าไม่มีรูป)</label><input id="fe" maxlength="4" value="'+esc(p.emoji)+'"><label>รูปสินค้า</label><input id="fi" type="file" accept="image/*">';
+$('#fi').onchange=async function(ev){var f=ev.target.files[0];if(!f)return;try{tmpImg=(await shrink(f,480,.75)).url;toast('แนบรูปแล้ว')}catch(e){toast('อ่านรูปไม่ได้')}};
+var b=$('#mb');b.innerHTML='';[['บันทึก',1],['ยกเลิก',0]].forEach(function(x){var e=document.createElement('button');e.className='btn cut'+(x[1]?'':' g');e.textContent=x[0];e.onclick=async function(){if(x[1]){if(!$('#fn').value.trim())return toast('กรอกชื่อสินค้าก่อน');
+var o={name:$('#fn').value.trim(),category:$('#fc').value.trim()||'ทั่วไป',price:+$('#fp').value||0,old_price:+$('#fo').value||0,emoji:$('#fe').value||'🎮',img:tmpImg||null};
+var q=id?sb.from('products').update(o).eq('id',id):sb.from('products').insert(o);var er=(await q).error;if(er)return toast(em(er));toast('บันทึกสินค้าแล้ว');adm();loadP()}$('#md').classList.remove('on')};b.appendChild(e)});
+$('#md').classList.add('on')}
+/* ---- นำทาง ---- */
+var tabs=[['home','🏠','หน้าแรก'],['shop','🛒','ร้านค้า'],['spin','🎰','สุ่ม'],['topup','💰','เติมเงิน'],['history','🧾','ประวัติ'],['help','💬','ช่วย']];
+$('#nv').innerHTML=tabs.map(function(t){return'<button data-v="'+t[0]+'"><span>'+t[1]+'</span>'+t[2]+'</button>'}).join('');
+$$('#nv button').forEach(function(b){b.onclick=function(){go(b.dataset.v)}});
+function go(v){cur=v;$$('.v').forEach(function(e){e.classList.toggle('on',e.id==v)});$$('#nv button').forEach(function(b){b.classList.toggle('on',b.dataset.v==v)});
+if(v=='history')hist();if(v=='topup')tup();if(v=='admin')adm();if(v=='shop'){cats();shop()}if(v=='home')home();scrollTo(0,0);try{history.replaceState(null,'','#'+v)}catch(e){}}
+document.addEventListener('click',function(e){var t=e.target.closest('[data-go],[data-b],[data-cp]');if(!t)return;
+if(t.dataset.go)go(t.dataset.go);if(t.dataset.b)buy(+t.dataset.b);
+if(t.dataset.cp){try{navigator.clipboard.writeText(t.dataset.cp);toast('คัดลอกรหัสแล้ว')}catch(x){toast(t.dataset.cp)}}});
+$('#q').oninput=shop;$('#so').onchange=shop;
+$('#md').onclick=function(e){if(e.target.id=='md')e.target.classList.remove('on')};
+$('#th').onclick=function(){var d=document.documentElement,l=matchMedia('(prefers-color-scheme: light)').matches,c=d.dataset.theme||(l?'light':'dark');d.dataset.theme=c=='dark'?'light':'dark'};
+(async function(){hdr();if(sb){var s=(await sb.auth.getSession()).data.session;await setUser(s);sb.auth.onAuthStateChange(function(_e,ss){setTimeout(function(){setUser(ss)},0)});await refresh()}
+var h=location.hash.slice(1);go(['home','shop','spin','topup','history','help','auth','admin'].indexOf(h)>-1?h:'home')})();
+</script></body></html>
